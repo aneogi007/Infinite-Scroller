@@ -6,7 +6,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "util.hpp"
-#include < GL/freeglut.h>
+#include <GL/freeglut.h>
 #define GLT_IMPLEMENTATION
 #define GLT_MANUAL_VIEWPORT
 #include "text/gltext.h"

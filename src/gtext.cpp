@@ -7,7 +7,7 @@
 #include "util.hpp"
 #include "gtext.hpp"
 
-#include < GL/freeglut.h>
+#include <GL/freeglut.h>
 #define GLT_IMPLEMENTATION
 #define GLT_MANUAL_VIEWPORT
 #include "text/gltext.h"
