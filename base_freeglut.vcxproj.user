@@ -16,4 +16,7 @@
     <LocalDebuggerEnvironment>PATH=%PATH%;$(ExecutablePath)</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
+  <PropertyGroup>
+    <ShowAllFiles>true</ShowAllFiles>
+  </PropertyGroup>
 </Project>

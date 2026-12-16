@@ -16,12 +16,14 @@ class Floor: public Mesh {
 
         //for player movement left to right
         void moveBack(float speed);
+        void rotateback(float speed);
 	    void setSpawn(glm::mat4 newSpawnMat) { spawnMat = newSpawnMat; }
 
     protected:
         
         glm::mat4 spawnMat = glm::mat4(1.0f);
         float Zconstraint = 20.0f;
+        float currRotate = 0.0f;
 
     private:
 };

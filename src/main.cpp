@@ -2,16 +2,27 @@
 #include <memory>
 #include <filesystem>
 #include <algorithm>
+#include <chrono>
+#include <thread>
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <timeapi.h>
+#pragma comment(lib, "winmm.lib")
+#endif
 #include "glstate.hpp"
 #include <GL/freeglut.h>
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace fs = std::filesystem;
 
-// START SCREEN  - DONE
-// END SCREEN    - DONE
-// HIGH SCORE    - DONE
-// TODO: CHANGE COLOR OF THE CAR (customization)
+// GAME SPEED: the game moves things a fixed amount per frame, so this frame
+// cap IS the game speed. Higher = faster game (60 = slow, 144 = brisk).
+// It only works if the PC can actually draw that many frames (check the FPS
+// in the window title); use the Release build if it can't keep up.
+// Set to 0 to run uncapped (as fast as the PC can draw; speed varies by PC).
+const double TARGET_FPS = 144.0;
 
 // Menu identifiers
 const int MENU_EXIT = 1;					// Exit application
@@ -51,8 +62,16 @@ int main(int argc, char** argv) {
 		return -1;
 	}
 
+#ifdef _WIN32
+	timeBeginPeriod(1);	// make Sleep(1) accurate to ~1 ms so the frame cap is smooth
+#endif
+
 	// Execute main loop
 	glutMainLoop();
+
+#ifdef _WIN32
+	timeEndPeriod(1);
+#endif
 
 	return 0;
 }
@@ -68,7 +87,7 @@ void initGLUT(int* argc, char** argv) {
 	glutInitContextProfile(GLUT_CORE_PROFILE);
 	glutInitDisplayMode(GLUT_RGBA | GLUT_DEPTH | GLUT_DOUBLE);
 	// Create the window
-	glutCreateWindow("Hyperspace");
+	glutCreateWindow("FreeGLUT Window");
 
 	// Create a menu
 
@@ -95,6 +114,18 @@ void display() {
 
 	// Scene is rendered to the back buffer, so swap the buffers to display it
 	glutSwapBuffers();
+
+	// Show the measured frame rate in the window title, updated once a second
+	static int frames = 0;
+	static int lastTitleTime = glutGet(GLUT_ELAPSED_TIME);
+	frames++;
+	int t = glutGet(GLUT_ELAPSED_TIME);
+	if (t - lastTitleTime >= 1000) {
+		std::string title = "Hyperspace - FPS: " + std::to_string(frames * 1000 / (t - lastTitleTime));
+		glutSetWindowTitle(title.c_str());
+		frames = 0;
+		lastTitleTime = t;
+	}
 }
 
 // Called when the window is resized
@@ -112,23 +143,6 @@ void keyPress(unsigned char key, int x, int y) {	// TODO
 		if(glState->getGameState() == glState->MENU) {
 			glState->setGameState(glState->GAME);
 			glState->initGameState();
-		}
-		else if (glState->getGameState() == glState->WELCOME) {
-			glState->setGameState(glState->MENU);
-		}
-		break;
-	case 13:
-		if (glState->getGameState() == glState->MENU) {
-			glState->setGameState(glState->GAME);
-			glState->initGameState();
-		}
-		else if (glState->getGameState() == glState->WELCOME) {
-			glState->setGameState(glState->MENU);
-		}
-		else if (glState->getGameState() == glState->OVER) {
-			glState->setGameState(glState->GAME);
-			glState->initGameState();
-
 		}
 		break;
 	// case 'a':  // turn left
@@ -152,6 +166,24 @@ void keyPress(unsigned char key, int x, int y) {	// TODO
 		break;
 	}
 
+	case 13:
+		if (glState->getGameState() == glState->MENU) {
+			glState->initGameState();
+			glState->setGameState(glState->GAME);
+			
+		}
+		else if (glState->getGameState() == glState->WELCOME) {
+			glState->initMenuState();
+			glState->setGameState(glState->MENU);
+		}
+		else if (glState->getGameState() == glState->OVER) {
+			glState->initGameState();
+			glState->setGameState(glState->GAME);
+			
+
+		}
+		break;
+
 	case 'm': {
 		glState->initMenuState();
 		glState->setGameState(glState->MENU);
@@ -170,10 +202,10 @@ void keyPress(unsigned char key, int x, int y) {	// TODO
 			ship->setRightMove(true);
 			
 		} else if (glState->getGameState() == glState->MENU) {
-			if (glState->getCurrentSpaceShip() == 0) {
-				glState->setCurrentSpaceShip(1);
-			} else {
+			if (glState->getCurrentSpaceShip() == 2) {
 				glState->setCurrentSpaceShip(0);
+			} else {
+				glState->setCurrentSpaceShip(glState->getCurrentSpaceShip() + 1);
 			}
 		}
 		break;
@@ -214,7 +246,23 @@ void keyRelease(unsigned char key, int x, int y) {
 void idle() {
 	// anything that happens every frame (e.g. movement) should be done here
 	// Be sure to call glutPostRedisplay() if the screen needs to update as well
-	glutPostRedisplay();
+
+	if (TARGET_FPS <= 0.0) {	// uncapped
+		glutPostRedisplay();
+		return;
+	}
+
+	// Only draw (and advance the game) TARGET_FPS times per second
+	static const double frameMs = 1000.0 / std::max(TARGET_FPS, 1.0);
+	static double nextFrame = glutGet(GLUT_ELAPSED_TIME);
+	double now = glutGet(GLUT_ELAPSED_TIME);
+	if (now >= nextFrame) {
+		nextFrame += frameMs;
+		if (now - nextFrame > 250.0) nextFrame = now;	// fell far behind (e.g. window dragged): don't try to catch up
+		glutPostRedisplay();
+	} else {
+		std::this_thread::sleep_for(std::chrono::milliseconds(1));	// wait without maxing out the CPU
+	}
 }
 
 // Called when a menu button is pressed

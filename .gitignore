@@ -1,0 +1,8 @@
+# Visual Studio build output and cache
+x64/
+Debug/
+Release/
+.vs/
+*.ilk
+*.pdb
+*.obj.tmp

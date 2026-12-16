@@ -168,7 +168,14 @@
     <ClCompile Include="src/util.cpp" />
     <ClCompile Include="src/glstate.cpp" />
     <ClCompile Include="src\camera.cpp" />
+    <ClCompile Include="src\floor.cpp" />
+    <ClCompile Include="src\gtext.cpp" />
+    <ClCompile Include="src\light.cpp" />
     <ClCompile Include="src\scene.cpp" />
+    <ClCompile Include="src\ship.cpp" />
+    <ClCompile Include="src\skybox.cpp" />
+    <ClCompile Include="src\staticObstacle.cpp" />
+    <ClCompile Include="src\texture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src/gl_core_3_3.h" />
@@ -176,11 +183,24 @@
     <ClInclude Include="src/util.hpp" />
     <ClInclude Include="src/glstate.hpp" />
     <ClInclude Include="src\camera.hpp" />
+    <ClInclude Include="src\floor.hpp" />
+    <ClInclude Include="src\gtext.hpp" />
+    <ClInclude Include="src\light.hpp" />
     <ClInclude Include="src\scene.hpp" />
+    <ClInclude Include="src\ship.hpp" />
+    <ClInclude Include="src\skybox.hpp" />
+    <ClInclude Include="src\staticObstacle.hpp" />
+    <ClInclude Include="src\texture.hpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders/v.glsl" />
     <None Include="shaders/f.glsl" />
+    <None Include="shaders\depth_f.glsl" />
+    <None Include="shaders\depth_v.glsl" />
+    <None Include="shaders\icon_f.glsl" />
+    <None Include="shaders\icon_v.glsl" />
+    <None Include="shaders\skybox_f.glsl" />
+    <None Include="shaders\skybox_v.glsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -22,15 +22,8 @@ Gtext::Gtext(float x, float y, float z, float scale) {
     scal_val = scale;
 
     gltInit();
- 
-
+    
 }
-
-//void Gtext::changeColor(float r, float g, float b, float a) {
-//   gltColor(r, g, b, a);
-//
-//}
-
 
 void Gtext::drawText(std::string newText, GLfloat Textview[16], GLfloat Textproj[16], 
     float r, float g, float b, float a, double scale) {
@@ -48,9 +41,9 @@ void Gtext::drawText(std::string newText, GLfloat Textview[16], GLfloat Textproj
 	//gltDrawText2DAligned(text, 0.0, 0.0, 4.0, GLT_CENTER, GLT_TOP);
 	gltDrawText3D(text, x_val, y_val, z_val, scale, Textview, Textproj);
     gltEndDraw();
+    gltDeleteText(text);  // free the text object so it doesn't leak every frame
     glDisable(GL_BLEND);
 }
-
 void Gtext::changeText(std::string newText) {
    
 }

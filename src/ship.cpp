@@ -24,67 +24,106 @@ void Ship::moveRight(float speed) {
 
 void Ship::smartMove() {
 	if (getCurrentPosition().x >= Xconstraint) {
-		currSpeed *= (-1.0f / 1.5f);
+		currSpeed = (currSpeed / -2.0f);
+		//std::cout << "TOO FAR RIGHT " << currSpeed << "\n";
+		glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
+		setModelMat(newModelMat);
+		
 	} else if (getCurrentPosition().x <= -Xconstraint) {
-		currSpeed *= (-1.0f / 1.5f);
+		currSpeed = (currSpeed / -2.0f);
+		//std::cout << currSpeed << "\n";
+		glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
+		setModelMat(newModelMat);
 	}
 	
 	if(leftMove) {
 		if (currSpeed > -maxSpeed) {
 			currSpeed -= acceleration;
-			if (currentTilt < maxTilt) {
-				rotateCC(tilt);	
-				currentTilt += tilt;
-			}
-			
+		}	
+		if (currentTilt > -maxTilt && tilt > 0) {
+				rotateCC(-tilt);	
+				currentTilt -= tilt;
+			} else if (currentTilt < maxTilt && tilt < 0) {
+				rotateCC(-tilt);	
+				currentTilt -= tilt;
+			}	
+
+		if (currSpeed > 0 || getCurrentPosition().x > -Xconstraint) {
+			//std::cout << currSpeed << "\n";
+			glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
+			setModelMat(newModelMat);
 		}
-		
-		//std::cout << currSpeed << "\n";
-		glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
-		setModelMat(newModelMat);
 		//rotateZ(.08);
 
 	} else if (rightMove) {
 		if (currSpeed < maxSpeed) {
 			currSpeed += acceleration;
-			if (currentTilt > -maxTilt) {
-				rotateCC(-tilt);
-				currentTilt -= tilt;	
-			}
-			
 		}
-		
+		if (currentTilt < maxTilt && tilt > 0) {
+				rotateCC(tilt);
+				currentTilt += tilt;	
+			} else if (currentTilt > (-maxTilt) && tilt < 0) {
+				rotateCC(tilt);
+				currentTilt += tilt;	
+			}
 		//std::cout << currSpeed << "\n";
-		glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
-		setModelMat(newModelMat);
+		if (currSpeed < 0 || getCurrentPosition().x < Xconstraint) {
+			//std::cout << currSpeed << "\n";
+			glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
+			setModelMat(newModelMat);
+		}	
+		
 		
 		//rotateZ(-.08);
 		
 	} else if (driftMode) {
+		if (currentTilt > 0 && tilt > 0) {
+				rotateCC(-tilt);	
+				currentTilt -= tilt;
+			}
+
+		if (currentTilt < 0 && tilt > 0) {
+				rotateCC(tilt);	
+				currentTilt += tilt;
+			}
+
+		if (currentTilt < 0 && tilt < 0) {
+				rotateCC(-tilt);	
+				currentTilt -= tilt;
+			}
+
+		if (currentTilt > 0 && tilt < 0) {
+				rotateCC(tilt);	
+				currentTilt += tilt;
+			}
 		//std::cout << "DRIFTING" << "\n";
 		if (currSpeed > 0) {
 			currSpeed -= coolDrag;
 			glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
 			setModelMat(newModelMat);
-			if (currentTilt < 0) {
-				rotateCC(tilt / 2);	
-				currentTilt += tilt / 2;
-			}
+			
 			
 		} else if (currSpeed < 0) {
 			currSpeed += coolDrag;
 			glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(currSpeed, 0.0f, 0.0f)) * getModelMat();
 			setModelMat(newModelMat);
 			
-			if (currentTilt > 0) {
+			
+		} else {
+			driftMode = false;
+			//std::cout << "speed is 0" << "\n";
+		}
+
+	} else {
+		if (currentTilt > 0) {
 				rotateCC(-tilt / 2);	
 				currentTilt -= tilt / 2;
 			}
-		} else {
-			driftMode = false;
-			std::cout << "speed is 0" << "\n";
-		}
 
+		if (currentTilt < 0) {
+				rotateCC(tilt / 2);	
+				currentTilt += tilt / 2;
+			}
 	}
 }
 
@@ -97,6 +136,13 @@ void Ship::rotateCC(float speed) {
 void Ship::rotateZ(float speed) {
 	modelMat = glm::rotate(modelMat, glm::radians(speed), glm::vec3(0.0f, 0.0f, 1.0f));
 }
+
+void Ship::moveBack(float speed) {
+	glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, speed)) * getModelMat();
+
+    setModelMat(newModelMat);
+}
+
 
 // void Ship::continueDrag() {
 

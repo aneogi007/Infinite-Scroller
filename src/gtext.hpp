@@ -17,7 +17,6 @@ public:
 	void drawText(std::string text, GLfloat Textview[16], GLfloat Textproj[16], 
 		float r, float g, float b, float a, double scale);
     void changeText(std::string newtext);
-	//void changeColor(float r, float g, float b, float a);
 
 	// Accessors
 
@@ -30,7 +29,6 @@ protected:
     float y_val = 0;
     float z_val = 0;
     float scal_val;
-
 };
 
 #endif
