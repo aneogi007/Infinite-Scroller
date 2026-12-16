@@ -56,7 +56,7 @@ void main() {
 	}
 	// TODO ====================================================================
 	// Implement Phong illumination
-	vec3 final;
+	vec3 final = vec3(0.0);	// must start at zero: uninitialized values render black on non-NVIDIA GPUs
 	
 	for (int i = 0; i < MAX_LIGHTS; i++) {
 		if (lights[i].enabled == true) {
