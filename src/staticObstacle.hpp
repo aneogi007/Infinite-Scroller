@@ -13,6 +13,8 @@ class StaticObstacle: public Mesh {
             objColor.g = 188;
             objColor.b = 196;
             objColor /= 255.0f;
+            height = 2.0;
+            width = 2.0;
          }
 
         //for player movement left to right
@@ -25,6 +27,7 @@ class StaticObstacle: public Mesh {
         float isdestroyed() { return destroyed; }
 	    void setdestroyed(bool flag) { destroyed = flag; }
         
+        void initObstacleGame();
 
     protected:
 

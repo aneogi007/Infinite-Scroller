@@ -4,12 +4,15 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <utility>
 #include <glm/glm.hpp>
 #include "gl_core_3_3.h"
 #include "camera.hpp"
 #include "scene.hpp"
 #include "light.hpp"
 #include "gtext.hpp"
+#include "skybox.hpp"
+#include "texture.hpp"
 
 // Manages OpenGL state, e.g. camera transform, objects, shaders
 class GLState {
@@ -60,7 +63,10 @@ public:
 	//PLAYER OBJECT
 	//SpaceShip
 	inline int getCurrentSpaceShip() const { return currentSpaceShip; }
-	inline void setCurrentSpaceShip(int newShip) { currentSpaceShip = newShip; }
+	inline void setCurrentSpaceShip(int newShip) { 
+		currentSpaceShip = newShip;
+		lastship = currentSpaceShip;
+		 }
 
 	inline int getGround() const { return Ground; }
 
@@ -103,7 +109,6 @@ public:
 	void runGame();
 	void runOver();
 
-
 protected:
 	bool init;
 	// Initialization
@@ -116,6 +121,13 @@ protected:
 
 	// Shader state
 	GLuint shader;		// GPU shader program
+	GLuint depthShader;
+	GLuint modelMatDepthLoc;
+	GLuint lightSpaceMatDepthLoc;
+
+	GLuint lightSpaceMatLoc;
+	
+
 	GLuint modelMatLoc;	// Model-to-world matrix location
 	GLuint viewProjMatLoc; // World-to-clip matrix location
 
@@ -125,6 +137,7 @@ protected:
 	GLuint diffStrLoc;		// Diffuse strength location
 	GLuint specStrLoc;		// Specular strength location
 	GLuint specExpLoc;		// Specular exponent location
+	GLuint objTypeLoc; 
 
 	Gtext countText;
 	Gtext menuText;
@@ -142,6 +155,9 @@ protected:
 	Gtext scoreText;
 	Gtext highscoreText;
 
+	Skybox sky;
+	//textures
+	Texture textures;
 
 
 	// cameras:
@@ -149,12 +165,10 @@ protected:
 	CameraType whichCam = GROUND_VIEW;  // which camera is active currently
 
 	
-	//int gState = MENU;					// start up game with menu
 	int gState = WELCOME;
 
-	int highScore = 0;						// keeps track of high score
-
 	// Index of SpaceShip
+	unsigned int lastship = 0;
 	unsigned int currentSpaceShip = 0;
 	unsigned int Ground = 0;
 
@@ -170,7 +184,7 @@ protected:
 	bool movingRight = false;
 	bool movingLeft = false;
 	
-	bool detectCollision(std::shared_ptr<Ship> ship, std::shared_ptr<StaticObstacle> obstacle);
+	bool detectCollision(std::shared_ptr<Mesh> ship, std::shared_ptr<StaticObstacle> obstacle, int i);
 
 	float keyPress = false;
 	int keyPressTime = 0;
@@ -180,6 +194,14 @@ protected:
 	GLfloat Textproj[16];
 
 	int score = 0;
+
+	bool crash = false;
+
+	int crashIndex = 3;
+
+	int highScore = 0;
+
+	int counter = 0;
 
 };
 

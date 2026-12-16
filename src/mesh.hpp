@@ -34,6 +34,8 @@ public:
 	inline void setStartModelMat(const glm::mat4 model) { startModelMat = model; }
 	inline glm::mat4 getStartModelMat() { return startModelMat; }
 
+	
+
 
 	// //for player movement left to right
 	// void moveLeft(float speed);
@@ -45,9 +47,12 @@ public:
 	// Mesh vertex format
 	struct Vertex {
 		glm::vec3 pos;			// Position
-		glm::vec3 face_norm;	// Face normal
-		glm::vec3 smooth_norm;	// Smoothed normal
-		Vertex();
+		glm::vec3 norm;	// Face normal
+		//glm::vec3 smooth_norm;	// Smoothed normal
+		glm::vec2 uv;           // Texture coordinates
+		// Define the tangent/TBN space: tangent, bitangent, and normal
+		glm::vec3 tangent;      // Right vector in tangent space
+		glm::vec3 bitangent;    // Forward vector in tangent space
 	};
 	// Local geometry data
 	std::vector<Vertex> vertices;
@@ -62,6 +67,7 @@ public:
 	float getwidth() { return width; }
 
 	glm::vec3 getObjColor() { return objColor; };
+	void setColor(glm::vec3 newColor) {objColor = newColor;}
 
 	//determines if obstacle was collided with or not
 	//reduces multiple calls for one collision

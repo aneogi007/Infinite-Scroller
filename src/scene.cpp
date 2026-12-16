@@ -55,37 +55,180 @@ void Scene::parseScene() {  // TODO: rewrite
 			  	tx,  ty,  tz,  1 
 			);
 
-			if (modelName == "xwing") {
-				float speed = .02f;
-				float drag = 1.5f;
-				float height = 10.0f;
-				float width = 0.5f;
-				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), speed, drag, height, width));  // construct the mesh
+			if (modelName == "vader") {
+				float s = 0.06;
+            	float a = 0.0005;
+            	float d = 0.00005;
+            	float t = -0.14;
+				float height = 0.7f;
+				float width = 1.2f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), s, a, d, t, height, width));  // construct the mesh
+				ships.push_back(mesh);  // store the mesh
+				mesh->setModelMat(model);
+				mesh->setSpawnMat(model);
+				mesh->setModelType("TIE Advanced x1");
+				mesh->setSpeedText("Speed: -----");
+				mesh->setControlText("Control: --");
+				model[3][1] = -1.3;
+				model[3][2] = -2;
+				model[2][2] = -1;
+				model = glm::scale(model, glm::vec3(2.0f, 2.0f, 2.0f));
+				mesh->setMenuMat(model);
+				glm::vec3 newColor;
+				newColor.r = 58.0f;
+				newColor.g = 58.0f;
+				newColor.b = 58.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			} else if (modelName == "luke") {
+				float s = 0.05;
+            	float a = 0.0001;
+            	float d = 0.000001;
+            	float t = 0.08;
+				float height = 0.8f;
+				float width = 1.9f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), s, a, d, t, height, width));  // construct the mesh
 				ships.push_back(mesh);  // store the mesh
 				mesh->setModelMat(model);
 				mesh->setSpawnMat(model);
 				mesh->setModelType("X-WING");
-				mesh->setSpeedText("Speed: -----");
-				mesh->setControlText("Control: --");
-				model[3][1] = -2.2;
+				mesh->setSpeedText("Speed: ---");
+				mesh->setControlText("Control: ----");
+				model[3][1] = -1.9;
 				model[3][2] = -2;
+				model[2][2] = 1;
+				model = glm::scale(model, glm::vec3(2.0f, 2.0f, 2.0f));
 				mesh->setMenuMat(model);
-			} else if (modelName == "car") {
+				glm::vec3 newColor;
+				newColor.r = 240.0f;
+				newColor.g = 240.0f;
+				newColor.b = 240.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			} else if (modelName == "tie") {
+				float s = 0.03;
+            	float a = 0.00004;
+            	float d = 0.00005;
+            	float t = -0.11;
+				float height = 0.8f;
+				float width = 1.0f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), s, a, d, t, height, width));  // construct the mesh
+				ships.push_back(mesh);  // store the mesh
+				mesh->setModelMat(model);
+				mesh->setSpawnMat(model);
+				mesh->setModelType("TIE-FIGHTER");
+				mesh->setSpeedText("Speed: --");
+				mesh->setControlText("Control: -----");
+				model[3][1] = -2.3;
+				model[3][2] = -2;
+				model[2][2] = -1;
+				model = glm::scale(model, glm::vec3(2.0f, 2.0f, 2.0f));
+				mesh->setMenuMat(model);
+				glm::vec3 newColor;
+				newColor.r = 240.0f;
+				newColor.g = 240.0f;
+				newColor.b = 240.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			} else if (modelName == "luke2") {
 				float speed = .01f;
 				float drag = 1.0f;
 				float height = 3.0f;
 				float width = 2.0f;
-				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), speed, drag, height, width));  // construct the mesh
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), height, width));  // construct the mesh
+				ships.push_back(mesh);  // store the mesh
+				mesh->setModelMat(model);
+				glm::vec3 newColor;
+				newColor.r = 255.0f;
+				newColor.g = 69.0f;
+				newColor.b = 0.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			} else if (modelName == "luke3") {
+				float speed = .01f;
+				float drag = 1.0f;
+				float height = 3.0f;
+				float width = 2.0f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), height, width));  // construct the mesh
 				ships.push_back(mesh);  // store the mesh
 				mesh->setModelMat(model);
 				mesh->setSpawnMat(model);
-				mesh->setModelType("CAR");
+				mesh->setModelType("X-WING");
+				mesh->setSpeedText("Speed: ---");
+				mesh->setControlText("Control: ----");
+				model[3][1] = -2.7;
+				model[3][2] = -2;
+				glm::vec3 newColor;
+				newColor.r = 255.0f;
+				newColor.g = 69.0f;
+				newColor.b = 0.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+				mesh->setMenuMat(model);
+			} else if (modelName == "luke4") {
+				float speed = .01f;
+				float drag = 1.0f;
+				float height = 3.0f;
+				float width = 2.0f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), height, width));  // construct the mesh
+				ships.push_back(mesh);  // store the mesh
+				mesh->setModelMat(model);
+				mesh->setSpawnMat(model);
+				mesh->setModelType("X-WING");
 				mesh->setSpeedText("Speed: ---");
 				mesh->setControlText("Control: ----");
 				model[3][1] = -2.7;
 				model[3][2] = -2;
 				mesh->setMenuMat(model);
-			} else if (modelName == "obstacle") {
+								glm::vec3 newColor;
+				newColor.r = 255.0f;
+				newColor.g = 69.0f;
+				newColor.b = 0.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			} else if (modelName == "luke5") {
+				float speed = .01f;
+				float drag = 1.0f;
+				float height = 3.0f;
+				float width = 2.0f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), height, width));  // construct the mesh
+				ships.push_back(mesh);  // store the mesh
+				mesh->setModelMat(model);
+				mesh->setSpawnMat(model);
+				mesh->setModelType("X-WING");
+				mesh->setSpeedText("Speed: ---");
+				mesh->setControlText("Control: ----");
+				model[3][1] = -2.7;
+				model[3][2] = -2;
+				mesh->setMenuMat(model);
+				glm::vec3 newColor;
+				newColor.r = 255.0f;
+				newColor.g = 69.0f;
+				newColor.b = 0.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			} else if (modelName == "luke6") {
+				float speed = .01f;
+				float drag = 1.0f;
+				float height = 3.0f;
+				float width = 2.0f;
+				auto mesh = std::shared_ptr<Ship>(new Ship((modelsDir / objFilename).string(), height, width));  // construct the mesh
+				ships.push_back(mesh);  // store the mesh
+				mesh->setModelMat(model);
+				mesh->setSpawnMat(model);
+				mesh->setModelType("X-WING");
+				mesh->setSpeedText("Speed: ---");
+				mesh->setControlText("Control: ----");
+				model[3][1] = -2.7;
+				model[3][2] = -2;
+				mesh->setMenuMat(model);
+				glm::vec3 newColor;
+				newColor.r = 255.0f;
+				newColor.g = 69.0f;
+				newColor.b = 0.0f;
+				newColor /= 255.0f;
+				mesh->setColor(newColor);
+			}else if (modelName == "tieobs") {
 				
 				int numObstacles = 2;
 				for (int j = 0; j < numObstacles; j++) {
@@ -95,19 +238,56 @@ void Scene::parseScene() {  // TODO: rewrite
 					mesh->setModelType(modelName);
 					mesh->setSpawnMat(model);
 					mesh->setNewSpawn();
+					glm::vec3 newColor;
+					newColor.r = 58.0f;
+					newColor.g = 58.0f;
+					newColor.b = 58.0f;
+					newColor /= 255.0f;
+					mesh->setColor(newColor);
 				}
-			} else if (modelName == "floor") {
-				int numFloors = 8;
-				float diffZ = -150.0f;
+			} else if (modelName == "panelTest") {
+				float r = 6.0f;
+				int numFloors = 9;
+				//float diffZ = -120.0f;
 				for (int j = 0; j < numFloors; j++) {
 					auto mesh = std::shared_ptr<Floor>(new Floor((modelsDir / objFilename).string()));  // construct the mesh
-					mesh->setSpawn(model);
-					glm::mat4 newModel = model;
-					newModel[3][2] = diffZ;
-					mesh->setModelMat(newModel);
-					mesh->setModelType(modelName);
+					mesh->setModelMat(model);
+					mesh->rotateback(-40.0f);
+					mesh->setSpawn(mesh->getModelMat());
+					mesh->rotateback(r);
+					r += 6.0f;
+
+					
+					mesh->setModelType("trench1");
 					floors.push_back(mesh);  // store the mesh
-					diffZ = diffZ + 21.25f;
+					//diffZ = diffZ + 17.00f;
+					glm::vec3 newColor;
+					newColor.r = 93.0f;
+					newColor.g = 93.0f;
+					newColor.b = 93.0f;
+					newColor /= 255.0f;
+					mesh->setColor(newColor);
+				} 
+			} else if (modelName == "panelTest2") {
+				float r = 0.0f;
+				int numFloors = 1;
+				//float diffZ = -120.0f;
+				for (int j = 0; j < numFloors; j++) {
+					auto mesh = std::shared_ptr<Floor>(new Floor((modelsDir / objFilename).string()));  // construct the mesh
+					mesh->setModelMat(model);
+					mesh->rotateback(-40.0f);
+					mesh->setSpawn(mesh->getModelMat());
+					mesh->rotateback(r);
+
+					mesh->setModelType("trench2");
+					floors.push_back(mesh);  // store the mesh
+					//diffZ = diffZ + 17.00f;
+					glm::vec3 newColor;
+					newColor.r = 93.0f;
+					newColor.g = 93.0f;
+					newColor.b = 93.0f;
+					newColor /= 255.0f;
+					mesh->setColor(newColor);
 				}
 			} 
 		}

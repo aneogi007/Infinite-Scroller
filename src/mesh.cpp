@@ -12,12 +12,6 @@ int lastIndexOfNumberLetter(std::string& str);
 std::vector<std::string> split(const std::string &s, char delim);
 float findAngle(glm::vec3 a , glm::vec3 b);
 
-// Vertex constructor
-Mesh::Vertex::Vertex() :
-	pos(glm::vec3(0.0f, 0.0f, 0.0f)),
-	face_norm(glm::vec3(1.0f, 0.0f, 0.0f)),
-	smooth_norm(glm::vec3(0.0f, 1.0f, 0.0f)) {}
-
 // Constructor - load mesh from file
 Mesh::Mesh(std::string filename, bool keepLocalGeometry) {
 	minBB = glm::vec3(std::numeric_limits<float>::max());
@@ -52,7 +46,10 @@ void Mesh::load(std::string filename, bool keepLocalGeometry) {
 
 	// Store vertex data while reading
 	std::vector<glm::vec3> raw_vertices;
-	std::vector<unsigned int> v_elements;
+	//std::vector<unsigned int> v_elements;
+	std::vector<std::vector<unsigned int>> v_elements;  // indices of vertex positions, texture coordinates and normals
+	std::vector<glm::vec3> raw_normals;
+	std::vector<glm::vec2> raw_uvs;  // texture coordinates
 
 	std::string line;
 	while (getline(file, line)) {
@@ -67,22 +64,49 @@ void Mesh::load(std::string filename, bool keepLocalGeometry) {
 			// Update bounding box
 			minBB = glm::min(minBB, vert);
 			maxBB = glm::max(maxBB, vert);
-
-		} else if (line.substr(0, 2) == "f ") {
+		}
+		else if (line.substr(0, 2) == "vt") {
+			// Read texture coorindates
+			int index1 = indexOfNumberLetter(line, 2);
+			int index2 = lastIndexOfNumberLetter(line);
+			std::vector<std::string> values = split(line.substr(index1, index2 - index1 + 1), ' ');
+			glm::vec2 uv(stof(values[0]), stof(values[1]));
+			uv.y = -uv.y;
+			raw_uvs.push_back(uv);
+		}
+		else if (line.substr(0, 2) == "vn") {
+			// Read the normals
+			int index1 = indexOfNumberLetter(line, 2);
+			int index2 = lastIndexOfNumberLetter(line);
+			std::vector<std::string> values = split(line.substr(index1, index2 - index1 + 1), ' ');
+			glm::vec3 norm(stof(values[0]), stof(values[1]), stof(values[2]));
+			raw_normals.push_back(norm);
+		}
+		else if (line.substr(0, 2) == "f ") {
 			// Read face data
 			int index1 = indexOfNumberLetter(line, 2);
 			int index2 = lastIndexOfNumberLetter(line);
 			std::vector<std::string> values = split(line.substr(index1, index2 - index1 + 1), ' ');
 			for (int i = 0; i < int(values.size()) - 2; i++) {
 				// Split up vertex indices
-				std::vector<std::string> v1 = split(values[0], '/');		// Triangle fan for ngons
+				std::vector<std::string> v1 = split(values[0], '/');  // Triangle fan for ngons
 				std::vector<std::string> v2 = split(values[i+1], '/');
 				std::vector<std::string> v3 = split(values[i+2], '/');
 
 				// Store position indices
-				v_elements.push_back(stoul(v1[0]) - 1);
-				v_elements.push_back(stoul(v2[0]) - 1);
-				v_elements.push_back(stoul(v3[0]) - 1);
+				std::vector<unsigned int> indices1, indices2, indices3;
+				indices1.push_back(stoul(v1[0]) - 1);
+				indices1.push_back(stoul(v1[1]) - 1);
+				indices1.push_back(stoul(v1[2]) - 1);
+				indices2.push_back(stoul(v2[0]) - 1);
+				indices2.push_back(stoul(v2[1]) - 1);
+				indices2.push_back(stoul(v2[2]) - 1);
+				indices3.push_back(stoul(v3[0]) - 1);
+				indices3.push_back(stoul(v3[1]) - 1);
+				indices3.push_back(stoul(v3[2]) - 1);
+				v_elements.push_back(indices1);
+				v_elements.push_back(indices2);
+				v_elements.push_back(indices3);
 			}
 		}
 	}
@@ -95,54 +119,76 @@ void Mesh::load(std::string filename, bool keepLocalGeometry) {
 		throw std::runtime_error(ss.str());
 	}
 
-	// TODO ========================================================================
-	// Calculate face and smoothed normals
-	std::vector<glm::vec3> face_normals(v_elements.size());
-	std::vector<glm::vec3> accumulated_normals(raw_vertices.size(), glm::vec3(0.0f));
+	// Calculate tangent and bitangent vectors for each triangle
+	std::vector<glm::vec3> tangents(v_elements.size());
+	std::vector<glm::vec3> bitangents(v_elements.size());
+	for (int i = 0; i < int(v_elements.size()); i += 3) {
+		// Vertex positions
+		glm::vec3 v0 = raw_vertices[v_elements[i+0][0]];
+		glm::vec3 v1 = raw_vertices[v_elements[i+1][0]];
+		glm::vec3 v2 = raw_vertices[v_elements[i+2][0]];
+
+		// TODO: =========================================================
+		// Calculate tangent and bitangent for each triangle and store in the arrays: "tangent" and "bitangent", SEE LINE 118-119
+
+		glm::vec2 uv0 = raw_uvs[v_elements[i+0][1]];
+        glm::vec2 uv1 = raw_uvs[v_elements[i+1][1]];
+        glm::vec2 uv2 = raw_uvs[v_elements[i+2][1]];
+
+		glm::vec3 edge1 = v1 - v0;
+		glm::vec3 edge2 = v2 - v0;
+
+		glm::vec2 delta_uv1 = uv1 - uv0;
+        glm::vec2 delta_uv2 = uv2 - uv0;
+
+		float r = 1.0f / (delta_uv1.x * delta_uv2.y - delta_uv2.x * delta_uv1.y);
+
+		tangents[i+0] = r * (delta_uv2.y * edge1 - delta_uv1.y * edge2);	
+		tangents[i+1] = r * (delta_uv2.y * edge1 - delta_uv1.y * edge2);
+		tangents[i+2] = r * (delta_uv2.y * edge1 - delta_uv1.y * edge2);
+
+		bitangents[i+0] = r * (-delta_uv2.x * edge1 + delta_uv1.x * edge2);
+		bitangents[i+1] = r * (-delta_uv2.x * edge1 + delta_uv1.x * edge2);
+		bitangents[i+2] = r * (-delta_uv2.x * edge1 + delta_uv1.x * edge2);
+
+		// printf("cubeTan %d: %f, %f, %f \n",i, tangents[i+0][0], tangents[i+0][1], tangents[i+0][2]);
+		// printf("cubeTan %d: %f, %f, %f \n",i + 1, tangents[i+1][0], tangents[i+1][1], tangents[i+1][2]);
+		// printf("cubeTan %d: %f, %f, %f \n",i + 2, tangents[i+2][0], tangents[i+2][1], tangents[i+2][2]);
+		
+	}
+
 
 	// Create vertex array
 	vertices = std::vector<Vertex>(v_elements.size());
 	for (int i = 0; i < int(v_elements.size()); i += 3) {
 		// Store positions
-		vertices[i+0].pos = raw_vertices[v_elements[i+0]];
-		vertices[i+1].pos = raw_vertices[v_elements[i+1]];
-		vertices[i+2].pos = raw_vertices[v_elements[i+2]];
+		vertices[i+0].pos = raw_vertices[v_elements[i+0][0]];
+		vertices[i+1].pos = raw_vertices[v_elements[i+1][0]];
+		vertices[i+2].pos = raw_vertices[v_elements[i+2][0]];
 
+		// Store normals
+		vertices[i+0].norm = raw_normals[v_elements[i+0][2]];
+		vertices[i+1].norm = raw_normals[v_elements[i+1][2]];
+		vertices[i+2].norm = raw_normals[v_elements[i+2][2]];
 
+		// Store texture coordinates:
+		vertices[i+0].uv = raw_uvs[v_elements[i+0][1]];
+		vertices[i+1].uv = raw_uvs[v_elements[i+1][1]];
+		vertices[i+2].uv = raw_uvs[v_elements[i+2][1]];
 
-		// TODO ====================================================================
-		// Store face and smoothed normals in each vertex
+		// TODO: =========================================================
+		// Store tangent and bitangent computed earlier in "vertices" array
 		
-		glm::vec3 vec1 = vertices[i+0].pos - vertices[i+1].pos;
-		glm::vec3 vec2 = vertices[i+0].pos - vertices[i+2].pos;
-		glm::vec3 triangle_norm = (glm::cross(vec1, vec2));
-		face_normals[i] = triangle_norm;
+		vertices[i+0].tangent = glm::normalize(tangents[i+0]);
+		vertices[i+1].tangent = glm::normalize(tangents[i+1]);
+		vertices[i+2].tangent = glm::normalize(tangents[i+2]);
 
-		vertices[i+0].face_norm = face_normals[i];
-		vertices[i+1].face_norm = face_normals[i];
-		vertices[i+2].face_norm = face_normals[i];
-
-		float v1angle = findAngle((vertices[i+1].pos - vertices[i+0].pos), (vertices[i+2].pos - vertices[i+0].pos));
-		float v2angle = findAngle((vertices[i+0].pos - vertices[i+1].pos), (vertices[i+2].pos - vertices[i+1].pos));
-		float v3angle = findAngle((vertices[i+0].pos - vertices[i+2].pos), (vertices[i+1].pos - vertices[i+2].pos));
-
-		accumulated_normals[v_elements[i+0]] += (glm::cross(vec1, vec2) * v1angle);
-		accumulated_normals[v_elements[i+1]] += (glm::cross(vec1, vec2) * v2angle);
-		accumulated_normals[v_elements[i+2]] += (glm::cross(vec1, vec2) * v3angle);
-		//accumulated_normals.push_back(triangle_norm);
-
-		//Vertex.face_norm
-	} 
-
-	for (int i = 0; i < int(v_elements.size()); i += 3) {
-		vertices[i+0].smooth_norm = glm::normalize(accumulated_normals[v_elements[i+0]]);
-		vertices[i+1].smooth_norm = glm::normalize(accumulated_normals[v_elements[i+1]]);
-		vertices[i+2].smooth_norm = glm::normalize(accumulated_normals[v_elements[i+2]]);
-
+		vertices[i+0].bitangent = glm::normalize(bitangents[i+0]);
+		vertices[i+1].bitangent = glm::normalize(bitangents[i+1]);
+		vertices[i+2].bitangent = glm::normalize(bitangents[i+2]);
 	}
-
-
 	vcount = (GLsizei)vertices.size();
+
 
 	// Load vertices into OpenGL
 	glGenVertexArrays(1, &vao);

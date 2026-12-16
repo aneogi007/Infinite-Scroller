@@ -6,19 +6,33 @@
 class Ship: public Mesh {
     public:
         
-        Ship(std::string filename, float s, float d, float h, float w) : 
+        Ship(std::string filename, float s, float a, float d, float t, float h, float w) : 
          Mesh(filename) {
+
 
             objColor.r = 120;
             objColor.g = 188;
             objColor.b = 196;
             objColor /= 255.0f;
+
+            maxSpeed = s;
+            acceleration = a;
+            coolDrag = d;
+            tilt = t;
+
             
             height = h;
             width = w;
             
             // shipSpeed = s;
             // DragExp = d;
+         }
+
+        Ship(std::string filename, float h, float w) : 
+         Mesh(filename) {
+             height = h;
+             width = w;
+         
          }
 
         //for player movement left to right
@@ -58,6 +72,7 @@ class Ship: public Mesh {
 
 
         void smartMove();
+        void moveBack(float speed);
 
         inline void setSpawnMat(const glm::mat4 model) { spawnMat = model; }
 	    inline glm::mat4 getSpawnMat() { return spawnMat; }
@@ -75,6 +90,16 @@ class Ship: public Mesh {
         inline void setRightMove(bool move) { rightMove = move; }
         inline void setdriftMode(bool move) { driftMode = move; }
 
+        inline void initShipGame() {
+            currSpeed = 0;
+            currentTilt = 0;
+            modelMat = spawnMat;
+            leftMove = false;
+            rightMove = false;
+        }
+
+       
+
 
    
 
@@ -82,16 +107,18 @@ class Ship: public Mesh {
     protected:
         //control
         float maxSpeed = 0.05;
-        float currSpeed = 0;
         float acceleration = 0.0001;
         float coolDrag = 0.00001;
         float tilt = 0.08;
-        float currentTilt = 0.0;
-        float maxTilt = 45.0;
+       
+        float maxTilt = 33.0;
         //flags
         bool leftMove = false;
         bool rightMove = false;
         bool driftMode = false;
+        //current state
+        float currentTilt = 0.0;
+         float currSpeed = 0;
 
 
 

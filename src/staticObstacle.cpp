@@ -6,6 +6,10 @@
 #include <iostream>
 #include <sstream>
 
+void StaticObstacle::initObstacleGame() {
+	setNewSpawn();
+	modelMat = spawnMat;
+}
 
 void StaticObstacle::moveBack(float speed) {
 	glm::mat4 newModelMat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, speed)) * getModelMat();
@@ -30,4 +34,5 @@ void StaticObstacle::setNewSpawn() {
     spawnMat[3][0] = rDum;
     //get random value inbetween -5 and 5
 }
+
 

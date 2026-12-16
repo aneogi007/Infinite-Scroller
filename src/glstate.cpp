@@ -18,31 +18,34 @@ GLState::GLState() :
 	modelMatLoc(0),
 	viewProjMatLoc(0),
 	camGround(GROUND_VIEW),
-	camOverhead(OVERHEAD_VIEW),
+    camOverhead(OVERHEAD_VIEW),
 	camPosLoc(0),
 	objColorLoc(0),
 	ambStrLoc(0),
 	diffStrLoc(0),
 	specStrLoc(0),
 	specExpLoc(0),
+	objTypeLoc(0),
+
+	sky(),
+	
 	countText(-0.3, 2.5, -4, 4),
-	menuText(-4, 0, 0, 4),
-	menuNameText(-6, -7, -5, 1),
-	menuSpeedText(-6, -8, -5, 1),
-	menuControlText(-6, -9, -5, 1),
+	menuText(-4, 1.2, 0, 6),
+	menuNameText(-6, -8, -5, 1),
+	menuSpeedText(-6, -9, -5, 1),
+	menuControlText(-6, -10, -5, 1),
+
 	welcomeText(-2.2, 1.7, 0, 4),
 	hyperspaceText(-4.4, -1, 0, 4),
 	movementText(-5.9, -7, -5, 1),
 	returnText(-5.6, -8, -5, 1),
 	enterText(-4.9, -9, -5, 1),
-	
+
 	overText(-5, 0, 0, 4),
 	highscoreText(-4.6, -5, -5, 1),
 	scoreText(-3, -6, -4, 1)
 
-	//returnText(-5.6, -8, -5, 1),
-	//enterText(-4.9, -9, -5, 1)
-
+	
 
 	{}
 
@@ -91,62 +94,33 @@ void GLState::initializeGL() {
 			i++;
 		}
 	}
-	init = true;	
+	init = true;
+	sky.setViewProj(view, proj);	
+	view = glm::rotate(view, glm::radians(-10.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+	textures.load();
+	textures.prepareDepthMap();
 }
 
 // Called when window requests a screen redraw
 void GLState::paintGL() {
+
 	if (gState == MENU) {
 		runMenu();
 	} else if (gState == GAME) {
 		runGame();
-	}
-	else if (gState == WELCOME) {
+	} else if (gState == WELCOME) {
 		runWelcome();
-	}
-	else if (gState == OVER) {
+	} else if (gState == OVER) {
 		runOver();
 	}
-	
-}
-
-void GLState::runMenu() {
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glUseProgram(shader);
-	
-	glm::mat4 xform(1.0f);
-	glm::mat4 viewProjMat(1.0f);
-
-	{
-	auto ships = scene->getShips();
-
-	auto& meshObj = ships[getCurrentSpaceShip()];
-
-	meshObj->rotateCC(0.1);
-	
-	glm::mat4 modelMat = meshObj->getModelMat();
-	
-	xform = proj * view * modelMat;  // opengl does matrix multiplication from right to left
-	
-	viewProjMat = proj * view;
-	glUniformMatrix4fv(modelMatLoc, 1, GL_FALSE, glm::value_ptr(modelMat));
-	glUniformMatrix4fv(viewProjMatLoc, 1, GL_FALSE, glm::value_ptr(viewProjMat));
-	// Draw the mesh
-	glUniform3fv(objColorLoc, 1, glm::value_ptr(meshObj->getObjColor()));
-	meshObj->draw();
-	// Creating text
-
-	menuText.drawText("CHOOSE YOUR VEHICLE", Textview, Textproj, 0, 0, 0, 0, 0.05);
-	menuNameText.drawText(meshObj->getModelType(), Textview, Textproj, 0, 0, 0, 0, 0.05);
-	menuSpeedText.drawText(meshObj->getSpeedText(), Textview, Textproj, 0, 0, 0, 0, 0.05);
-	menuControlText.drawText(meshObj->getControlText(), Textview, Textproj, 0, 0, 0, 0, 0.05);
-	}
-
-	glUseProgram(0);
 }
 
 void GLState::runWelcome() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	sky.drawBox();
+	sky.rotateZ(.01);
+	
 	glUseProgram(shader);
 
 	glm::mat4 xform(1.0f);
@@ -166,9 +140,12 @@ void GLState::runWelcome() {
 	glUseProgram(0);
 }
 
-
 void GLState::runOver() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	sky.drawBox();
+	sky.rotateZ(.01);
+
 	glUseProgram(shader);
 
 	glm::mat4 xform(1.0f);
@@ -177,7 +154,7 @@ void GLState::runOver() {
 	
 	std::string highscoreString = "High Score:";
 	highscoreString += std::to_string(highScore / 1000);
-
+	
 	std::string scoreString = "Score: ";
 	scoreString += std::to_string(score / 1000);
 
@@ -185,10 +162,11 @@ void GLState::runOver() {
 
 	overText.drawText("GAME OVER", Textview, Textproj, 0.9f, 0.9f, 0.05f, 1.0f, 0.13);
 
+	// highscoreText.drawText(highscoreString, Textview, Textproj, 0.9f, 0.9f, 0.5f, 1.0f, 0.08);
+	// scoreText.drawText(scoreString, Textview, Textproj, 0.9f, 0.9f, 0.5f, 1.0f, 0.08);
 
-	highscoreText.drawText(highscoreString, Textview, Textproj, 0.9f, 0.9f, 0.5f, 1.0f, 0.08);
-
-	scoreText.drawText(scoreString, Textview, Textproj, 0.9f, 0.9f, 0.5f, 1.0f, 0.08);
+	highscoreText.drawText(highscoreString, Textview, Textproj, 0.9f, 0.9f, 0.9f, 1.0f, 0.08);
+	scoreText.drawText(scoreString, Textview, Textproj, 0.9f, 0.9f, 0.9f, 1.0f, 0.08);
 
 
 
@@ -200,8 +178,76 @@ void GLState::runOver() {
 	glUseProgram(0);
 }
 
+void GLState::runMenu() {
+	
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	sky.drawBox();
+	sky.rotateZ(.01);
+
+	glUseProgram(shader);
+
+	// Activate textures and pass them to the shader
+	textures.activeTextures();
+	//textures.activeDepthMap();
+	GLuint texUnitLoc0, texUnitLoc1, texUnitLoc2, texUnitLoc3, texUnitLoc4;;
+	texUnitLoc0 = glGetUniformLocation(shader, "xwingtex");
+	texUnitLoc1 = glGetUniformLocation(shader, "tietex");
+	texUnitLoc4 = glGetUniformLocation(shader, "tie2tex");
+
+	glUniform1i(texUnitLoc0, 0);
+	glUniform1i(texUnitLoc1, 1);
+	glUniform1i(texUnitLoc4, 4);
+
+
+	glm::mat4 xform(1.0f);
+	glm::mat4 viewProjMat(1.0f);
+
+	{
+	auto ships = scene->getShips();
+	glUniform1i(objTypeLoc, (int)0);
+
+	auto& meshObj = ships[getCurrentSpaceShip()];
+
+	if (meshObj->getModelType() == "X-WING") {
+		//std::cout << "we r luke \n";
+		glUniform1i(objTypeLoc, (int)1);
+
+	} else if (meshObj->getModelType() == "TIE Advanced x1") {
+		//std::cout << "we r luke \n";
+		glUniform1i(objTypeLoc, (int)2);
+		
+	} else if (meshObj->getModelType() == "TIE-FIGHTER") {
+		//std::cout << "we r luke \n";
+		glUniform1i(objTypeLoc, (int)5);
+	}
+
+	meshObj->rotateCC(0.1);
+	
+	glm::mat4 modelMat = meshObj->getModelMat();
+	
+	xform = proj * view * modelMat;  // opengl does matrix multiplication from right to left
+	
+	viewProjMat = proj * view;
+	glUniformMatrix4fv(modelMatLoc, 1, GL_FALSE, glm::value_ptr(modelMat));
+	glUniformMatrix4fv(viewProjMatLoc, 1, GL_FALSE, glm::value_ptr(viewProjMat));
+	// Draw the mesh
+	glUniform3fv(objColorLoc, 1, glm::value_ptr(meshObj->getObjColor()));
+	meshObj->draw();
+	// Creating text
+
+	menuText.drawText("CHOOSE YOUR VEHICLE", Textview, Textproj, 0.0f, 0.0f, 0.0f, 0.0f, 0.05);
+	menuNameText.drawText(meshObj->getModelType(), Textview, Textproj, 0, 0, 0, 0, 0.05);
+	menuSpeedText.drawText(meshObj->getSpeedText(), Textview, Textproj, 0, 0, 0, 0, 0.05);
+	menuControlText.drawText(meshObj->getControlText(), Textview, Textproj, 0, 0, 0, 0, 0.05);
+	}
+	glUseProgram(0);
+}
+
 void GLState::initMenuState() {
 	auto ships = scene->getShips();
+	currentSpaceShip = 0;
+	lastship = currentSpaceShip;
 	for (auto& meshObj : ships) {	
 		meshObj->setModelMat(meshObj->getMenuMat());
 	}
@@ -209,9 +255,14 @@ void GLState::initMenuState() {
 }
 
 void GLState::initGameState() {
+	currentSpaceShip = lastship;
 	auto ships = scene->getShips();
+	auto obstacles = scene->getObstacles();
 	for (auto& meshObj : ships) {	
-		meshObj->setModelMat(meshObj->getSpawnMat());
+		meshObj->initShipGame();
+	}
+	for (auto& meshObj : obstacles) {
+		meshObj->initObstacleGame();
 	}
 	mapVelocity = 0.06f;
 	score = 0;
@@ -221,7 +272,11 @@ void GLState::initGameState() {
 void GLState::runGame() {
 	//std::cout << "This is keyPress" << keyPressTime <<"\n";
 	// Clear the color and depth buffers
-	score++;
+	counter++;
+	if (!crash) {
+		score++;
+	}
+
 	if (keyPress == true) {
 		keyPressTime++;
 	}
@@ -231,12 +286,30 @@ void GLState::runGame() {
 	}
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	sky.drawBox();
+	sky.rotateZ(mapVelocity / 3.0f);
 
-	glm::mat4 xform(1.0f);
+	
 
 	// Set shader to draw with
 	glUseProgram(shader);
 
+	textures.activeTextures();
+	//textures.activeDepthMap();
+	GLuint texUnitLoc0, texUnitLoc1, texUnitLoc2, texUnitLoc3, texUnitLoc4;
+	texUnitLoc0 = glGetUniformLocation(shader, "xwingtex");
+	texUnitLoc1 = glGetUniformLocation(shader, "tietex");
+	texUnitLoc2 = glGetUniformLocation(shader, "trench1");
+	texUnitLoc3 = glGetUniformLocation(shader, "trench2");
+	texUnitLoc4 = glGetUniformLocation(shader, "tie2tex");
+
+	glUniform1i(texUnitLoc0, 0);
+	glUniform1i(texUnitLoc1, 1);
+	glUniform1i(texUnitLoc2, 2);
+	glUniform1i(texUnitLoc3, 3);
+	glUniform1i(texUnitLoc4, 4);
+
+	glm::mat4 xform(1.0f);
 	// Construct a transformation matrix for the camera
 	glm::mat4 viewProjMat(1.0f);
 
@@ -247,6 +320,25 @@ void GLState::runGame() {
 	auto obstacles = scene->getObstacles();
 
 	auto floors = scene->getFloors();
+
+	if(crash) {
+		mapVelocity = .035f;
+		if (counter % 50 == 0) {
+			if (currentSpaceShip < crashIndex) {
+				lastship = currentSpaceShip;
+				ships[crashIndex]->setModelMat( ships[currentSpaceShip]->getModelMat() );
+				currentSpaceShip = crashIndex;
+			} else if (currentSpaceShip < 7) {				
+				ships[currentSpaceShip + 1]->setModelMat( ships[currentSpaceShip]->getModelMat() );
+				currentSpaceShip++;
+			} else if (currentSpaceShip == 7) {
+				if (counter % 2000) {
+					gState = OVER;
+					crash = false;
+				}
+			} 
+		}
+	}
 	
 	{
 		auto& meshObj = ships[getCurrentSpaceShip()];
@@ -260,9 +352,12 @@ void GLState::runGame() {
 		// } else if (isMovingRight() && !meshObj->inDragState()) {
 		// 	meshObj->moveRight(meshObj->getShipSpeed());
 		// }
-		meshObj->smartMove();
-
-
+		if (!crash) {
+			meshObj->smartMove();
+		} else {
+			meshObj->moveBack(mapVelocity);
+		}
+		
 		glm::mat4 modelMat = meshObj->getModelMat();
 		
 		xform = proj * view * modelMat;  // opengl does matrix multiplication from right to left
@@ -273,20 +368,27 @@ void GLState::runGame() {
 
 		// Draw the mesh
 		
-		glUniform3fv(objColorLoc, 1, glm::value_ptr(meshObj->getObjColor()));
+		if (meshObj->getModelType() == "X-WING") {
+			glUniform1i(objTypeLoc, (int)1);
+		} else if (meshObj->getModelType() == "TIE Advanced x1") {
+			glUniform1i(objTypeLoc, (int)2);
+			
+		} else if (meshObj->getModelType() == "TIE-FIGHTER") {
+		//std::cout << "we r luke \n";
+			glUniform1i(objTypeLoc, (int)5);
+		}
 		meshObj->draw();
 		// Creating text
 	}
+	glUniform1i(objTypeLoc, (int)0);
 
+	
+	detectCollision(obstacles[0], obstacles[1], 0);
 	for (auto& meshObj : obstacles) {
-		
-		meshObj->moveBack(mapVelocity);
-		if ((!meshObj->isdestroyed()) && detectCollision((ships[getCurrentSpaceShip()]),(meshObj))) {
-			gState = OVER;
-			if (score > highScore) {
-				highScore = score;
-			}
-			std::cout << "COLLISION DETECTED " << ", ";
+		meshObj->moveBack(mapVelocity * 3.0f);
+		if (!meshObj->isdestroyed()) {
+			detectCollision((ships[getCurrentSpaceShip()]),(meshObj), 1);
+			
 		}
 		if (meshObj->isdestroyed()) {
 			continue;
@@ -302,14 +404,16 @@ void GLState::runGame() {
 		glm::vec3 camPos = glm::vec3(glm::inverse(view)[3]);
 		glUniform3fv(camPosLoc, 1, glm::value_ptr(camPos));
 		glUniform3fv(objColorLoc, 1, glm::value_ptr(meshObj->getObjColor()));
-
+		glUniform1i(objTypeLoc, (int)5);
 		// Draw the mesh
 		meshObj->draw();
 	}
+	glUniform1i(objTypeLoc, (int)0);
 
 	for (auto& meshObj : floors) {
-
-		meshObj->moveBack(mapVelocity);
+		
+		//meshObj->moveBack(mapVelocity);
+		meshObj->rotateback(mapVelocity);
 
 		glm::mat4 modelMat = meshObj->getModelMat();
 		xform = proj * view * modelMat;  // opengl does matrix multiplication from right to left
@@ -323,14 +427,24 @@ void GLState::runGame() {
 
 		// Draw the mesh
 		glUniform3fv(objColorLoc, 1, glm::value_ptr(meshObj->getObjColor()));
+		if (meshObj->getModelType() == "trench1") {
+		//std::cout << "we r luke \n";
+			glUniform1i(objTypeLoc, (int)3);
+		} else if (meshObj->getModelType() == "trench2") {
+			//std::cout << "we r luke \n";
+			glUniform1i(objTypeLoc, (int)4);
+			
+		}
 		meshObj->draw();
+		glUniform1i(objTypeLoc, (int)0);
 
 	}
 	
-	countText.drawText(std::to_string(score / 1000), Textview, Textproj, 0, 0, 0, 0, 0.05);
+	countText.drawText(std::to_string(score / 1000), Textview, Textproj,  0.9f, 0.9f, 0.05f, 1.0f, 0.05);
 	if (score % 100 == 0) {
-		mapVelocity += 0.001f;
-		//score += mapVelocity;
+		if (!crash) {
+			mapVelocity += 0.0001f;
+		}
 	}
 
 	glUseProgram(0);
@@ -406,6 +520,7 @@ void GLState::resizeGL(int w, int h) {
 
 // Get object color
 glm::vec3 GLState::getObjectColor() const {
+	
 	glm::vec3 objColor;
 	glGetUniformfv(shader, objColorLoc, glm::value_ptr(objColor));
 	return objColor;
@@ -502,6 +617,8 @@ void GLState::initShaders() {
 	specStrLoc = glGetUniformLocation(shader, "specStr");
 	specExpLoc = glGetUniformLocation(shader, "specExp");
 
+	objTypeLoc = glGetUniformLocation(shader, "objType");
+
 	// Bind lights uniform block to binding index
 	glUseProgram(shader);
 	GLuint lightBlockIndex = glGetUniformBlockIndex(shader, "LightBlock");
@@ -511,7 +628,7 @@ void GLState::initShaders() {
 
 
 
-bool GLState::detectCollision(std::shared_ptr<Ship> ship, std::shared_ptr<StaticObstacle> obstacle) {
+bool GLState::detectCollision(std::shared_ptr<Mesh> ship, std::shared_ptr<StaticObstacle> obstacle, int i) {
 	glm::vec2 shipCoord = ship->getCurrentPosition();
 	glm::vec2 obstacleCoord = obstacle->getCurrentPosition();
 
@@ -526,8 +643,17 @@ bool GLState::detectCollision(std::shared_ptr<Ship> ship, std::shared_ptr<Static
 	&& (shipCoord.y + ship->getheight()) >= obstacleCoord.y
 	&& shipCoord.y <= (obstacleCoord.y + obstacle->getheight())) {
 		obstacle->setdestroyed(true);
-		return true;
+		if (i == 1) {
+			counter = 0;
+			crash = true;
+			std::cout << "COLLISION DETECTED " << ", ";
+			if (score > highScore) {
+				highScore = score;
+			}
+			return true;
+		} else {
+			return true;
+		}
 	}
-
 	return false;
 }
